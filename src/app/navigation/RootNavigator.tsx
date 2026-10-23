@@ -4,6 +4,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { LoginScreen } from '@/scenes/auth/LoginScreen';
 import { CartScreen } from '@/scenes/cart/CartScreen';
 import { OnboardingScreen } from '@/scenes/onboarding/OnboardingScreen';
+import { OrderHistoryScreen } from '@/scenes/order/OrderHistoryScreen';
+import { OrderTrackingScreen } from '@/scenes/order/OrderTrackingScreen';
 import { ProductDetailScreen } from '@/scenes/product/ProductDetailScreen';
 
 import { TabNavigator } from './TabNavigator';
@@ -45,6 +47,16 @@ export function RootNavigator() {
         options={{ title: 'Detalhe' }}
       />
       <Stack.Screen name="Cart" component={CartScreen} options={{ title: 'Carrinho' }} />
+      <Stack.Screen
+        name="OrderTracking"
+        component={OrderTrackingScreen}
+        options={{ title: 'Acompanhar pedido', headerBackVisible: false }}
+      />
+      <Stack.Screen
+        name="OrderHistory"
+        component={OrderHistoryScreen}
+        options={{ title: 'Meus pedidos' }}
+      />
     </Stack.Navigator>
   );
 }

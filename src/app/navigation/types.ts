@@ -14,6 +14,7 @@ export type RootStackParamList = {
   ProductDetail: { productId: string };
   Cart: undefined;
   OrderTracking: { orderId: string };
+  OrderHistory: undefined;
 };
 
 declare global {
