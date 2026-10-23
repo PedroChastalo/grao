@@ -1,0 +1,84 @@
+{
+  "expo": {
+    "name": "Grão",
+    "slug": "grao",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "grao",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0B0A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.grao.app",
+      "config": {
+        "googleMapsApiKey": ""
+      },
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use o Face ID para entrar no Grão com segurança.",
+        "NSCameraUsageDescription": "O Grão usa a câmera para ler o QR da mesa e registrar fotos dos pedidos.",
+        "NSLocationWhenInUseUsageDescription": "O Grão usa sua localização para acompanhar a entrega no mapa."
+      }
+    },
+    "android": {
+      "package": "com.grao.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0D0B0A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "config": {
+        "googleMaps": {
+          "apiKey": ""
+        }
+      },
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "@morrowdigital/watermelondb-expo-plugin",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O Grão usa a câmera para ler o QR da mesa e registrar fotos dos pedidos."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Grão usa sua localização para acompanhar a entrega no mapa."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use o Face ID para entrar no Grão com segurança."
+        }
+      ],
+      "expo-secure-store",
+      "expo-font"
+    ]
+  }
+}
