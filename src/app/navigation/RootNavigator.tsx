@@ -7,6 +7,7 @@ import { OnboardingScreen } from '@/scenes/onboarding/OnboardingScreen';
 import { OrderHistoryScreen } from '@/scenes/order/OrderHistoryScreen';
 import { OrderTrackingScreen } from '@/scenes/order/OrderTrackingScreen';
 import { ProductDetailScreen } from '@/scenes/product/ProductDetailScreen';
+import { QRScannerScreen } from '@/scenes/scanner/QRScannerScreen';
 
 import { TabNavigator } from './TabNavigator';
 import type { RootStackParamList } from './types';
@@ -56,6 +57,11 @@ export function RootNavigator() {
         name="OrderHistory"
         component={OrderHistoryScreen}
         options={{ title: 'Meus pedidos' }}
+      />
+      <Stack.Screen
+        name="QRScanner"
+        component={QRScannerScreen}
+        options={{ title: 'Escanear mesa' }}
       />
     </Stack.Navigator>
   );

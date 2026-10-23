@@ -59,12 +59,23 @@ export function HomeScreen() {
                   Curitiba, PR
                 </AppText>
               </View>
-              <Pressable
-                onPress={() => navigation.navigate('Cart')}
-                style={[styles.cartBtn, { backgroundColor: theme.colors.primary }]}
-              >
-                <Ionicons name="bag-handle" size={20} color={theme.colors.onPrimary} />
-              </Pressable>
+              <View style={styles.topActions}>
+                <Pressable
+                  onPress={() => navigation.navigate('QRScanner')}
+                  style={[
+                    styles.iconBtn,
+                    { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                  ]}
+                >
+                  <Ionicons name="qr-code" size={20} color={theme.colors.text} />
+                </Pressable>
+                <Pressable
+                  onPress={() => navigation.navigate('Cart')}
+                  style={[styles.iconBtn, { backgroundColor: theme.colors.primary }]}
+                >
+                  <Ionicons name="bag-handle" size={20} color={theme.colors.onPrimary} />
+                </Pressable>
+              </View>
             </View>
 
             <View
@@ -139,10 +150,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  cartBtn: {
+  topActions: { flexDirection: 'row', gap: 10 },
+  iconBtn: {
     width: 44,
     height: 44,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },

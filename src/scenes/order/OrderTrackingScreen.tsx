@@ -4,6 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { DeliveryMap } from '@/components/order/DeliveryMap';
 import { AppText, Button } from '@/components/ui';
 import { OrderStatus, updateOrderStatus } from '@/database/actions/orders';
 import { useOrder, useOrderItems } from '@/hooks/orders';
@@ -32,6 +33,7 @@ export function OrderTrackingScreen() {
   const items = useOrderItems(orderId);
 
   const currentIndex = order ? STEPS.findIndex((s) => s.key === order.status) : 0;
+  const progress = currentIndex / (STEPS.length - 1);
 
   function advance() {
     if (!order) return;
@@ -51,6 +53,12 @@ export function OrderTrackingScreen() {
             Código {order?.code ?? '...'} · {order ? formatBRL(order.total) : ''}
           </AppText>
         </View>
+
+        {order?.mode === 'delivery' && (
+          <View style={{ marginTop: 20 }}>
+            <DeliveryMap progress={progress} />
+          </View>
+        )}
 
         <View style={styles.timeline}>
           {STEPS.map((step, i) => {
