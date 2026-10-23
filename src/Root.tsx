@@ -5,11 +5,13 @@ import {
   Theme as NavTheme,
 } from '@react-navigation/native';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { asyncStoragePersister, queryClient } from '@/app/queryClient';
 import { RootNavigator } from '@/app/navigation/RootNavigator';
+import { asyncStoragePersister, queryClient } from '@/app/queryClient';
+import { useBootstrap } from '@/app/useBootstrap';
 import { useTheme } from '@/hooks/useTheme';
 
 function useNavigationTheme(): NavTheme {
@@ -28,9 +30,34 @@ function useNavigationTheme(): NavTheme {
   };
 }
 
-export function Root() {
+function AppContent() {
+  const theme = useTheme();
   const navTheme = useNavigationTheme();
+  const ready = useBootstrap();
 
+  if (!ready) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: theme.colors.background,
+        }}
+      >
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer theme={navTheme}>
+      <RootNavigator />
+    </NavigationContainer>
+  );
+}
+
+export function Root() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -38,9 +65,7 @@ export function Root() {
           client={queryClient}
           persistOptions={{ persister: asyncStoragePersister }}
         >
-          <NavigationContainer theme={navTheme}>
-            <RootNavigator />
-          </NavigationContainer>
+          <AppContent />
         </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

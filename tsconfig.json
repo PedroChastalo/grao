@@ -6,6 +6,9 @@
     "paths": {
       "@/*": ["src/*"]
     },
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "strictPropertyInitialization": false,
     "ignoreDeprecations": "6.0"
   }
 }

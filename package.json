@@ -34,7 +34,7 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-decorators": "^8.0.2",
+    "@babel/plugin-proposal-decorators": "7.25.9",
     "@morrowdigital/watermelondb-expo-plugin": "^2.3.3",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
