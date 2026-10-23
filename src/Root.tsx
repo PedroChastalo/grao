@@ -1,4 +1,10 @@
 import {
+  Nunito_400Regular,
+  Nunito_600SemiBold,
+  Nunito_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/nunito';
+import {
   DarkTheme,
   DefaultTheme,
   NavigationContainer,
@@ -34,8 +40,13 @@ function AppContent() {
   const theme = useTheme();
   const navTheme = useNavigationTheme();
   const ready = useBootstrap();
+  const [fontsLoaded] = useFonts({
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_800ExtraBold,
+  });
 
-  if (!ready) {
+  if (!ready || !fontsLoaded) {
     return (
       <View
         style={{

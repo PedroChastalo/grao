@@ -28,12 +28,11 @@ export const fontSize = {
   display: 34,
 } as const;
 
-// Enquanto a fonte customizada nao e carregada, usamos a fonte do sistema.
-// Em uma fase seguinte trocamos por uma fonte arredondada via expo-font.
+// Fonte arredondada Nunito, carregada no Root via expo-font.
 export const fontFamily = {
-  regular: undefined as string | undefined,
-  medium: undefined as string | undefined,
-  bold: undefined as string | undefined,
+  regular: 'Nunito_400Regular',
+  medium: 'Nunito_600SemiBold',
+  bold: 'Nunito_800ExtraBold',
 } as const;
 
 export const fontWeight = {

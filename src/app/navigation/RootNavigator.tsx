@@ -23,6 +23,7 @@ export function RootNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: theme.colors.background },
         headerTintColor: theme.colors.text,
+        headerTitleStyle: { fontFamily: theme.fontFamily.bold },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: theme.colors.background },
       }}

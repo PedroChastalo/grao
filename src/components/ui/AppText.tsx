@@ -26,7 +26,7 @@ export function AppText({
 
   const textStyle: TextStyle = {
     fontSize: theme.fontSize[variant],
-    fontWeight: theme.fontWeight[weight] as TextStyle['fontWeight'],
+    fontFamily: theme.fontFamily[weight],
     color: color ?? (muted ? theme.colors.textMuted : theme.colors.text),
     textAlign: center ? 'center' : 'auto',
   };
