@@ -16,6 +16,13 @@ export type RootStackParamList = {
   OrderTracking: { orderId: string };
   OrderHistory: undefined;
   QRScanner: undefined;
+  AdminHome: undefined;
+  AdminProducts: undefined;
+  AdminProductForm: { productId?: string };
+  AdminCategories: undefined;
+  AdminCategoryForm: { categoryId?: string };
+  AdminStores: undefined;
+  AdminStoreForm: { storeId?: string };
 };
 
 declare global {

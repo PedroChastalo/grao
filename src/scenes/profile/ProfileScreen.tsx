@@ -66,6 +66,21 @@ export function ProfileScreen() {
         <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
       </Pressable>
 
+      {/* Administração */}
+      <Pressable
+        onPress={() => navigation.navigate('AdminHome')}
+        style={[
+          styles.row,
+          { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+        ]}
+      >
+        <Ionicons name="construct-outline" size={22} color={theme.colors.text} />
+        <AppText weight="medium" style={{ flex: 1 }}>
+          Administração
+        </AppText>
+        <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+      </Pressable>
+
       {/* Tema */}
       <View style={styles.section}>
         <AppText variant="subtitle" weight="bold">

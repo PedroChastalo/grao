@@ -1,6 +1,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useTheme } from '@/hooks/useTheme';
+import { AdminCategoriesScreen } from '@/scenes/admin/AdminCategoriesScreen';
+import { AdminCategoryFormScreen } from '@/scenes/admin/AdminCategoryFormScreen';
+import { AdminHomeScreen } from '@/scenes/admin/AdminHomeScreen';
+import { AdminProductFormScreen } from '@/scenes/admin/AdminProductFormScreen';
+import { AdminProductsScreen } from '@/scenes/admin/AdminProductsScreen';
+import { AdminStoreFormScreen } from '@/scenes/admin/AdminStoreFormScreen';
+import { AdminStoresScreen } from '@/scenes/admin/AdminStoresScreen';
 import { LoginScreen } from '@/scenes/auth/LoginScreen';
 import { CartScreen } from '@/scenes/cart/CartScreen';
 import { OnboardingScreen } from '@/scenes/onboarding/OnboardingScreen';
@@ -64,6 +71,29 @@ export function RootNavigator() {
         component={QRScannerScreen}
         options={{ title: 'Escanear mesa' }}
       />
+      <Stack.Screen
+        name="AdminHome"
+        component={AdminHomeScreen}
+        options={{ title: 'Administração' }}
+      />
+      <Stack.Screen
+        name="AdminProducts"
+        component={AdminProductsScreen}
+        options={{ title: 'Produtos' }}
+      />
+      <Stack.Screen name="AdminProductForm" component={AdminProductFormScreen} />
+      <Stack.Screen
+        name="AdminCategories"
+        component={AdminCategoriesScreen}
+        options={{ title: 'Categorias' }}
+      />
+      <Stack.Screen name="AdminCategoryForm" component={AdminCategoryFormScreen} />
+      <Stack.Screen
+        name="AdminStores"
+        component={AdminStoresScreen}
+        options={{ title: 'Lojas' }}
+      />
+      <Stack.Screen name="AdminStoreForm" component={AdminStoreFormScreen} />
     </Stack.Navigator>
   );
 }
