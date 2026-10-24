@@ -114,6 +114,7 @@
     <li><strong>Histórico de pedidos</strong> e <strong>cartão de fidelidade</strong>.</li>
     <li><strong>Favoritos</strong>, <strong>tema claro/escuro</strong> e <strong>scanner de QR</strong> da mesa.</li>
     <li><strong>Descobrir</strong>: receitas de café vindas de uma API externa.</li>
+    <li><strong>Área administrativa</strong>: cadastro, edição e exclusão de produtos, categorias e lojas (CRUD completo).</li>
   </ul>
   </div>
 
@@ -184,6 +185,8 @@ flowchart TB
     O banco local é relacional, gerenciado pelo ORM WatermelonDB. As entidades principais são
     <code>categories</code>, <code>products</code>, <code>orders</code>, <code>order_items</code>,
     <code>favorites</code> e <code>loyalty_stamps</code>, com relacionamentos de um-para-muitos.
+    A entidade <code>stores</code>, gerenciada na área administrativa, foi adicionada por meio de
+    uma <em>migration</em> (versão 2 do schema), demonstrando a evolução controlada do banco.
   </p>
   <div class="diagram">
     <pre class="mermaid">
@@ -224,6 +227,14 @@ erDiagram
   LOYALTY_STAMPS {
     string order_id
     number created_at
+  }
+  STORES {
+    string name
+    string address
+    string phone
+    number latitude
+    number longitude
+    boolean active
   }
     </pre>
     <div class="caption">Figura 2 — Modelo entidade-relacionamento.</div>
