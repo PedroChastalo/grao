@@ -1,24 +1,28 @@
-import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Image, ImageSourcePropType, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
 type Props = {
   height?: number;
   rounded?: number;
-  emoji?: string;
-  fontSize?: number;
+  kind?: string;
   style?: ViewStyle;
 };
 
-// Placeholder visual do café (sem usar fotos de terceiros — identidade autoral).
+const COFFEE_IMAGES: Record<'hot' | 'ice' | 'both', ImageSourcePropType> = {
+  hot: require('../../../assets/products/coffee-latte.jpg'),
+  ice: require('../../../assets/products/coffee-iced.jpg'),
+  both: require('../../../assets/products/coffee-latte.jpg'),
+};
+
 export function ProductThumb({
   height = 120,
   rounded = 16,
-  emoji = '☕',
-  fontSize = 44,
+  kind = 'hot',
   style,
 }: Props) {
   const theme = useTheme();
+  const image = kind === 'ice' ? COFFEE_IMAGES.ice : COFFEE_IMAGES.hot;
   return (
     <View
       style={[
@@ -31,11 +35,12 @@ export function ProductThumb({
         style,
       ]}
     >
-      <Text style={{ fontSize }}>{emoji}</Text>
+      <Image source={image} style={styles.image} resizeMode="cover" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { width: '100%', alignItems: 'center', justifyContent: 'center' },
+  box: { width: '100%', overflow: 'hidden' },
+  image: { width: '100%', height: '100%' },
 });

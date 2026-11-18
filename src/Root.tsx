@@ -1,9 +1,9 @@
 import {
-  Nunito_400Regular,
-  Nunito_600SemiBold,
-  Nunito_800ExtraBold,
+  Sora_400Regular,
+  Sora_600SemiBold,
+  Sora_700Bold,
   useFonts,
-} from '@expo-google-fonts/nunito';
+} from '@expo-google-fonts/sora';
 import {
   DarkTheme,
   DefaultTheme,
@@ -41,9 +41,9 @@ function AppContent() {
   const navTheme = useNavigationTheme();
   const ready = useBootstrap();
   const [fontsLoaded] = useFonts({
-    Nunito_400Regular,
-    Nunito_600SemiBold,
-    Nunito_800ExtraBold,
+    Sora_400Regular,
+    Sora_600SemiBold,
+    Sora_700Bold,
   });
 
   if (!ready || !fontsLoaded) {
@@ -69,9 +69,11 @@ function AppContent() {
 }
 
 export function Root() {
+  const theme = useTheme();
+
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <SafeAreaProvider style={{ backgroundColor: theme.colors.background }}>
         <PersistQueryClientProvider
           client={queryClient}
           persistOptions={{ persister: asyncStoragePersister }}

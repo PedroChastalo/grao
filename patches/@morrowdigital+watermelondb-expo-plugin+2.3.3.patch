@@ -1,0 +1,63 @@
+diff --git a/node_modules/@morrowdigital/watermelondb-expo-plugin/build/withWatermelon.js b/node_modules/@morrowdigital/watermelondb-expo-plugin/build/withWatermelon.js
+index 798eb8b..a27a505 100644
+--- a/node_modules/@morrowdigital/watermelondb-expo-plugin/build/withWatermelon.js
++++ b/node_modules/@morrowdigital/watermelondb-expo-plugin/build/withWatermelon.js
+@@ -76,16 +76,27 @@ function mainApplication(config) {
+             mod.modResults['contents'] = mod.modResults.contents.replace('import android.app.Application', `
+ import android.app.Application
+ import com.nozbe.watermelondb.jsi.WatermelonDBJSIPackage;
+-import com.facebook.react.bridge.JSIModulePackage;        
+ `);
+         }
+-        if (!mod.modResults.contents.includes("override fun getJSIModulePackage(): JSIModulePackage")) {
+-            const newContents2 = mod.modResults.contents.replace('override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED', `
++        // New architecture (ReactHost/bridgeless) template: WatermelonDBJSIPackage is a
++        // regular ReactPackage (it exposes a NativeModule whose JS side calls .install()),
++        // so it just needs to be added to the autolinking packageList. The legacy
++        // getJSIModulePackage() override used on the old bridge template doesn't exist here.
++        if (mod.modResults.contents.includes("PackageList(this).packages.apply {") &&
++            !mod.modResults.contents.includes("add(WatermelonDBJSIPackage())")) {
++            mod.modResults.contents = mod.modResults.contents.replace('PackageList(this).packages.apply {', `PackageList(this).packages.apply {
++          add(WatermelonDBJSIPackage())`);
++        }
++        else if (!mod.modResults.contents.includes("override fun getJSIModulePackage(): JSIModulePackage") &&
++            mod.modResults.contents.includes('override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED')) {
++            mod.modResults.contents = mod.modResults.contents.replace('import com.nozbe.watermelondb.jsi.WatermelonDBJSIPackage;\n', `import com.nozbe.watermelondb.jsi.WatermelonDBJSIPackage;
++import com.facebook.react.bridge.JSIModulePackage;
++`);
++            mod.modResults.contents = mod.modResults.contents.replace('override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED', `
+         override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
+         override fun getJSIModulePackage(): JSIModulePackage {
+         return WatermelonDBJSIPackage()
+         }`);
+-            mod.modResults.contents = newContents2;
+         }
+         return mod;
+     });
+@@ -169,19 +180,14 @@ const withCocoaPods = (config) => {
+     return (0, config_plugins_1.withDangerousMod)(config, [
+         "ios",
+         async (config) => {
+-            const filePath = path_1.default.join(config.modRequest.platformProjectRoot, "Podfile");
+-            const contents = await fs.readFile(filePath, "utf-8");
++            // WatermelonDB's own podspec already declares `s.dependency "simdjson"`,
++            // which CocoaPods resolves via autolinking to node_modules/@nozbe/simdjson.
++            // Manually injecting a second `pod 'simdjson'` line here (as this plugin
++            // used to do for older WatermelonDB versions without that autolinked
++            // dependency) makes CocoaPods see two different sources for the same pod
++            // and fail with "multiple dependencies with different sources". No-op now.
+             const watermelonPath = isWatermelonDBInstalled(config.modRequest.projectRoot);
+-            if (watermelonPath) {
+-                if (!contents.includes("pod 'simdjson'")) {
+-                    const patchKey = "post_install";
+-                    const slicedContent = contents.split(patchKey);
+-                    slicedContent[0] += `\n
+-  pod 'simdjson', path: File.join(File.dirname(\`node --print "require.resolve('@nozbe/simdjson/package.json')"\`)), :modular_headers => true \n\n  `;
+-                    await fs.writeFile(filePath, slicedContent.join(patchKey));
+-                }
+-            }
+-            else {
++            if (!watermelonPath) {
+                 throw new Error("Please make sure you have watermelondb installed");
+             }
+             return config;

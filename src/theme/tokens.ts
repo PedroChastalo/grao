@@ -1,4 +1,3 @@
-// Tokens de layout compartilhados entre os temas claro e escuro.
 
 export const spacing = {
   xs: 4,
@@ -28,11 +27,10 @@ export const fontSize = {
   display: 34,
 } as const;
 
-// Fonte arredondada Nunito, carregada no Root via expo-font.
 export const fontFamily = {
-  regular: 'Nunito_400Regular',
-  medium: 'Nunito_600SemiBold',
-  bold: 'Nunito_800ExtraBold',
+  regular: 'Sora_400Regular',
+  medium: 'Sora_600SemiBold',
+  bold: 'Sora_700Bold',
 } as const;
 
 export const fontWeight = {
@@ -43,10 +41,10 @@ export const fontWeight = {
 
 export const shadow = {
   card: {
-    shadowColor: '#2B1D16',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 3,
+    shadowColor: '#313131',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 18,
+    elevation: 2,
   },
 } as const;

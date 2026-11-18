@@ -3,11 +3,11 @@ import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ProductThumb } from '@/components/catalog/ProductThumb';
 import { AppText, Button } from '@/components/ui';
-import { Product, database } from '@/database';
+import { Product } from '@/database';
 import { getProductById, toggleFavorite } from '@/database/actions/catalog';
 import { useIsFavorite } from '@/hooks/catalog';
 import { useTheme } from '@/hooks/useTheme';
@@ -26,7 +26,7 @@ const SIZES = [
 ];
 
 function priceForSize(base: number, factor: number): number {
-  return Math.round(base * factor * 10) / 10;
+  return Math.round(base * factor * 100) / 100;
 }
 
 export function ProductDetailScreen() {
@@ -76,7 +76,7 @@ export function ProductDetailScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ProductThumb height={240} rounded={theme.radius.xl} fontSize={90} />
+        <ProductThumb height={240} rounded={theme.radius.xl} kind={product.type} />
 
         <View style={styles.titleRow}>
           <View style={{ flex: 1 }}>
@@ -90,7 +90,11 @@ export function ProductDetailScreen() {
             )}
           </View>
           <Pressable
-            onPress={() => toggleFavorite(product.id)}
+            onPress={() => {
+              toggleFavorite(product.id).catch(() => {
+                Alert.alert('Erro', 'Não foi possível atualizar os favoritos.');
+              });
+            }}
             hitSlop={8}
             style={[styles.favBtn, { borderColor: theme.colors.border }]}
           >
@@ -100,14 +104,6 @@ export function ProductDetailScreen() {
               color={isFavorite ? theme.colors.danger : theme.colors.text}
             />
           </Pressable>
-        </View>
-
-        <View style={styles.rating}>
-          <Ionicons name="star" size={16} color={theme.colors.star} />
-          <AppText weight="bold">{product.rating.toFixed(1)}</AppText>
-          <AppText variant="small" muted>
-            ({product.ratingCount})
-          </AppText>
         </View>
 
         <AppText variant="subtitle" weight="bold" style={styles.sectionTitle}>
@@ -177,7 +173,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rating: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   sectionTitle: { marginTop: 24, marginBottom: 8 },
   sizes: { flexDirection: 'row', gap: 12, marginTop: 4 },
   size: {

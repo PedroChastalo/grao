@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import type { StatusBarStyle } from 'expo-status-bar';
 import { ReactNode } from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
@@ -10,15 +11,16 @@ type Props = {
   padded?: boolean;
   edges?: Edge[];
   backgroundColor?: string;
+  statusBarStyle?: StatusBarStyle;
   style?: ViewStyle;
 };
 
-// Container padrao das telas: aplica safe area, cor de fundo do tema e padding opcional.
 export function Screen({
   children,
   padded = true,
   edges = ['top', 'bottom'],
   backgroundColor,
+  statusBarStyle,
   style,
 }: Props) {
   const theme = useTheme();
@@ -26,7 +28,7 @@ export function Screen({
 
   return (
     <SafeAreaView edges={edges} style={[styles.safe, { backgroundColor: bg }]}>
-      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={statusBarStyle ?? (theme.mode === 'dark' ? 'light' : 'dark')} />
       <View style={[styles.content, padded && { padding: theme.spacing.xl }, style]}>
         {children}
       </View>

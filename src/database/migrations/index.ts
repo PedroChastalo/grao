@@ -1,6 +1,5 @@
 import { createTable, schemaMigrations } from '@nozbe/watermelondb/Schema/migrations';
 
-// Migrations do banco. A v2 adiciona a tabela de lojas (área de admin).
 export default schemaMigrations({
   migrations: [
     {

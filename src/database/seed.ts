@@ -1,4 +1,4 @@
-import { Category, Product, database } from '@/database';
+import { Category, Product, Store, database } from '@/database';
 
 type CategorySeed = { key: string; name: string; sort: number };
 type ProductSeed = {
@@ -112,40 +112,89 @@ const PRODUCTS: ProductSeed[] = [
   },
 ];
 
-// Popula o banco apenas na primeira execução (quando ainda não há produtos).
+const STORES = [
+  {
+    name: 'Grão Centro',
+    address: 'Rua Rio de Janeiro, 100, Centro, Santa Helena',
+    phone: '(45) 3254-1200',
+    hours: 'Seg a Sáb, 08h às 20h',
+    latitude: -24.8615858,
+    longitude: -54.3311034,
+  },
+  {
+    name: 'Grão Rio Grande do Sul',
+    address: 'Av. Rio Grande do Sul, 450, Centro, Santa Helena',
+    phone: '(45) 3254-1250',
+    hours: 'Todos os dias, 08h às 22h',
+    latitude: -24.858686,
+    longitude: -54.3365257,
+  },
+  {
+    name: 'Grão Vila Celeste',
+    address: 'Rua Santos Dumont, 220, Vila Celeste, Santa Helena',
+    phone: '(45) 3254-1280',
+    hours: 'Seg a Dom, 09h às 19h',
+    latitude: -24.9686762,
+    longitude: -54.3920126,
+  },
+] as const;
+
 export async function seedIfEmpty(): Promise<void> {
-  const count = await database.get<Product>('products').query().fetchCount();
-  if (count > 0) return;
+  const [productCount, storeCount] = await Promise.all([
+    database.get<Product>('products').query().fetchCount(),
+    database.get<Store>('stores').query().fetchCount(),
+  ]);
+  if (productCount > 0 && storeCount > 0) return;
 
   await database.write(async () => {
-    const catByKey: Record<string, Category> = {};
+    const builders: Array<Category | Product | Store> = [];
 
-    const categoryBuilders = CATEGORIES.map((c) =>
-      database.get<Category>('categories').prepareCreate((row) => {
-        row.name = c.name;
-        row.slug = c.key;
-        row.sort = c.sort;
-      }),
-    );
-    categoryBuilders.forEach((row, i) => {
-      catByKey[CATEGORIES[i].key] = row;
-    });
+    if (productCount === 0) {
+      const catByKey: Record<string, Category> = {};
+      const categoryBuilders = CATEGORIES.map((c) =>
+        database.get<Category>('categories').prepareCreate((row) => {
+          row.name = c.name;
+          row.slug = c.key;
+          row.sort = c.sort;
+        }),
+      );
+      categoryBuilders.forEach((row, i) => {
+        catByKey[CATEGORIES[i].key] = row;
+      });
 
-    const productBuilders = PRODUCTS.map((p) =>
-      database.get<Product>('products').prepareCreate((row) => {
-        row.name = p.name;
-        row.subtitle = p.subtitle;
-        row.description = p.description;
-        row.price = p.price;
-        row.rating = p.rating;
-        row.ratingCount = p.ratingCount;
-        row.type = p.type;
-        row.categoryId = catByKey[p.category].id;
-        row.isPromo = p.isPromo ?? false;
-        row.createdAt = new Date();
-      }),
-    );
+      const productBuilders = PRODUCTS.map((p) =>
+        database.get<Product>('products').prepareCreate((row) => {
+          row.name = p.name;
+          row.subtitle = p.subtitle;
+          row.description = p.description;
+          row.price = p.price;
+          row.rating = p.rating;
+          row.ratingCount = p.ratingCount;
+          row.type = p.type;
+          row.categoryId = catByKey[p.category].id;
+          row.isPromo = p.isPromo ?? false;
+          row.createdAt = new Date();
+        }),
+      );
+      builders.push(...categoryBuilders, ...productBuilders);
+    }
 
-    await database.batch(...categoryBuilders, ...productBuilders);
+    if (storeCount === 0) {
+      const storeBuilders = STORES.map((store) =>
+        database.get<Store>('stores').prepareCreate((row) => {
+          row.name = store.name;
+          row.address = store.address;
+          row.phone = store.phone;
+          row.hours = store.hours;
+          row.latitude = store.latitude;
+          row.longitude = store.longitude;
+          row.active = true;
+          row.createdAt = new Date();
+        }),
+      );
+      builders.push(...storeBuilders);
+    }
+
+    if (builders.length > 0) await database.batch(...builders);
   });
 }

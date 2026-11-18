@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Observable } from 'rxjs';
 
-// Assina um Observable do WatermelonDB e devolve sempre o último valor emitido.
 export function useObservable<T>(
   factory: () => Observable<T>,
   deps: unknown[],

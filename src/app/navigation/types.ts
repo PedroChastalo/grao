@@ -10,6 +10,7 @@ export type TabParamList = {
 export type RootStackParamList = {
   Onboarding: undefined;
   Login: undefined;
+  Register: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   ProductDetail: { productId: string };
   Cart: undefined;

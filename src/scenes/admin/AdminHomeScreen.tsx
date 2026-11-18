@@ -3,10 +3,11 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Screen } from '@/components/ui';
+import { AppText, Button, Screen } from '@/components/ui';
 import { useCategories, useProducts } from '@/hooks/catalog';
 import { useStores } from '@/hooks/stores';
 import { useTheme } from '@/hooks/useTheme';
+import { useAuthStore } from '@/stores/auth.store';
 
 import type { RootStackParamList } from '@/app/navigation/types';
 
@@ -15,10 +16,29 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 export function AdminHomeScreen() {
   const theme = useTheme();
   const navigation = useNavigation<Nav>();
+  const role = useAuthStore((s) => s.role);
 
   const products = useProducts('all');
   const categories = useCategories();
   const stores = useStores();
+
+  if (role !== 'admin') {
+    return (
+      <Screen>
+        <View style={styles.denied}>
+          <Ionicons name="lock-closed" size={40} color={theme.colors.textMuted} />
+          <AppText variant="subtitle" weight="bold" center style={styles.deniedTitle}>
+            Acesso restrito
+          </AppText>
+          <AppText variant="small" muted center>
+            Essa área é exclusiva para administradores. Entre novamente escolhendo o
+            papel de administrador.
+          </AppText>
+          <Button title="Voltar" variant="secondary" onPress={() => navigation.goBack()} />
+        </View>
+      </Screen>
+    );
+  }
 
   const cards = [
     {
@@ -81,6 +101,8 @@ export function AdminHomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  denied: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  deniedTitle: { marginTop: 4 },
   grid: { marginTop: 24, gap: 12 },
   card: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 },
   iconBox: {

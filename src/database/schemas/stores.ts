@@ -1,6 +1,5 @@
 import { tableSchema } from '@nozbe/watermelondb';
 
-// Tabela de lojas/unidades da cafeteria (gerenciada na área de admin).
 export const storeSchemas = [
   tableSchema({
     name: 'stores',

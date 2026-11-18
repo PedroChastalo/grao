@@ -1,6 +1,5 @@
 import { tableSchema } from '@nozbe/watermelondb';
 
-// Tabelas do catálogo: categorias, produtos e favoritos.
 export const catalogSchemas = [
   tableSchema({
     name: 'categories',

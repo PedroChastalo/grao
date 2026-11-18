@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { DeliveryMap } from '@/components/order/DeliveryMap';
@@ -28,6 +29,8 @@ export function OrderTrackingScreen() {
   const route = useRoute<TrackRoute>();
   const navigation = useNavigation<Nav>();
   const { orderId } = route.params;
+  const [advancing, setAdvancing] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
 
   const order = useOrder(orderId);
   const items = useOrderItems(orderId);
@@ -35,10 +38,19 @@ export function OrderTrackingScreen() {
   const currentIndex = order ? STEPS.findIndex((s) => s.key === order.status) : 0;
   const progress = currentIndex / (STEPS.length - 1);
 
-  function advance() {
-    if (!order) return;
+  async function advance() {
+    if (!order || advancing || currentIndex >= STEPS.length - 1) return;
     const next = STEPS[Math.min(currentIndex + 1, STEPS.length - 1)];
-    updateOrderStatus(order.id, next.key);
+    try {
+      setAdvancing(true);
+      setStatusFeedback(null);
+      await updateOrderStatus(order.id, next.key);
+      setStatusFeedback(`Status atualizado para: ${next.label}.`);
+    } catch {
+      setStatusFeedback('Não foi possível atualizar o status. Tente novamente.');
+    } finally {
+      setAdvancing(false);
+    }
   }
 
   return (
@@ -52,11 +64,16 @@ export function OrderTrackingScreen() {
           <AppText muted>
             Código {order?.code ?? '...'} · {order ? formatBRL(order.total) : ''}
           </AppText>
+          {order?.mode === 'table' && order.note && (
+            <AppText weight="bold" color={theme.colors.primary} style={{ marginTop: 6 }}>
+              {order.note}
+            </AppText>
+          )}
         </View>
 
         {order?.mode === 'delivery' && (
           <View style={{ marginTop: 20 }}>
-            <DeliveryMap progress={progress} />
+            <DeliveryMap progress={progress} destinationAddress={order.address} />
           </View>
         )}
 
@@ -102,12 +119,19 @@ export function OrderTrackingScreen() {
         </View>
 
         {order?.status !== 'entregue' && (
-          <Button
-            title="Simular próximo status"
-            variant="secondary"
-            style={{ marginTop: 24 }}
-            onPress={advance}
-          />
+          <View style={{ marginTop: 24 }}>
+            <Button
+              title="Simular próximo status"
+              variant="secondary"
+              loading={advancing}
+              onPress={advance}
+            />
+            {statusFeedback && (
+              <AppText variant="caption" muted center style={styles.statusFeedback}>
+                {statusFeedback}
+              </AppText>
+            )}
+          </View>
         )}
       </ScrollView>
 
@@ -152,6 +176,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 4,
   },
+  statusFeedback: { marginTop: 10 },
   bottomBar: {
     flexDirection: 'row',
     padding: 20,

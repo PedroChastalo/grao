@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 import { seedIfEmpty } from '@/database/seed';
 
-// Prepara o app antes de renderizar a navegação (popula o banco na 1ª vez).
 export function useBootstrap(): boolean {
   const [ready, setReady] = useState(false);
 

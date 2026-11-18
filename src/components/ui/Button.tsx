@@ -1,5 +1,7 @@
+import * as Haptics from 'expo-haptics';
 import {
   ActivityIndicator,
+  GestureResponderEvent,
   Pressable,
   PressableProps,
   StyleSheet,
@@ -25,6 +27,7 @@ export function Button({
   loading,
   disabled,
   style,
+  onPress,
   ...rest
 }: Props) {
   const theme = useTheme();
@@ -40,9 +43,15 @@ export function Button({
     ghost: theme.colors.primary,
   };
 
+  function handlePress(event: GestureResponderEvent) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onPress?.(event);
+  }
+
   return (
     <Pressable
       disabled={disabled || loading}
+      onPress={handlePress}
       style={({ pressed }) => [
         styles.base,
         {
@@ -57,7 +66,14 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={fg[variant]} />
       ) : (
-        <AppText variant="body" weight="bold" color={fg[variant]}>
+        <AppText
+          variant="body"
+          weight="bold"
+          color={fg[variant]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+        >
           {title}
         </AppText>
       )}

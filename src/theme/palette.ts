@@ -1,17 +1,13 @@
-// Paleta do Grão — identidade autoral (creme + espresso + verde-sálvia).
-// Onboarding usa o tema escuro; o restante do app usa o tema claro.
+// Paleta quente inspirada na referência do Coffee Shop: caramelo, creme e grafite.
 
 const brand = {
-  // Verde-sálvia (accent principal)
-  sage: '#5B7553',
-  sageDark: '#475C41',
-  sageSoft: '#E7EDE4',
-  // Tons quentes de apoio
-  honey: '#D08A3E',
-  gold: '#E6A93C',
-  // Grão / espresso
-  espresso: '#2B1D16',
-  bean: '#0D0B0A',
+  caramel: '#C67C4E',
+  caramelDark: '#A95F35',
+  caramelSoft: '#F3E2D6',
+  cream: '#F9F2ED',
+  espresso: '#313131',
+  bean: '#171717',
+  gold: '#F6C768',
 };
 
 const status = {
@@ -20,24 +16,7 @@ const status = {
   warning: '#E0A458',
 };
 
-export const lightColors = {
-  background: '#F4EFE9',
-  surface: '#FFFFFF',
-  surfaceMuted: '#F0E9E1',
-  border: '#E7DED5',
-  text: brand.espresso,
-  textMuted: '#8A7D72',
-  textInverse: '#FFFFFF',
-  primary: brand.sage,
-  primaryDark: brand.sageDark,
-  primarySoft: brand.sageSoft,
-  onPrimary: '#FFFFFF',
-  accent: brand.honey,
-  star: brand.gold,
-  ...status,
-};
-
-export const darkColors: typeof lightColors = {
+export const darkColors = {
   background: brand.bean,
   surface: '#171311',
   surfaceMuted: '#211A16',
@@ -45,14 +24,14 @@ export const darkColors: typeof lightColors = {
   text: '#F5EFE9',
   textMuted: '#B8ABA0',
   textInverse: brand.espresso,
-  primary: '#7E9A74',
-  primaryDark: brand.sage,
-  primarySoft: '#2A3326',
+  primary: '#D99163',
+  primaryDark: brand.caramel,
+  primarySoft: '#38271E',
   onPrimary: '#10140F',
-  accent: brand.honey,
+  accent: brand.caramel,
   star: brand.gold,
   ...status,
 };
 
-export type AppColors = typeof lightColors;
+export type AppColors = typeof darkColors;
 export { brand };

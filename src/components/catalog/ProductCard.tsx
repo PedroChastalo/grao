@@ -23,18 +23,10 @@ export function ProductCard({ product, onPress, onAdd }: Props) {
       style={[
         styles.card,
         theme.shadow.card,
-        { backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg },
+        { backgroundColor: theme.colors.surface, borderRadius: 18 },
       ]}
     >
-      <View>
-        <ProductThumb height={130} rounded={theme.radius.md} />
-        <View style={[styles.rating, { backgroundColor: theme.colors.surface }]}>
-          <Ionicons name="star" size={12} color={theme.colors.star} />
-          <AppText variant="caption" weight="bold">
-            {product.rating.toFixed(1)}
-          </AppText>
-        </View>
-      </View>
+      <ProductThumb height={132} rounded={16} kind={product.type} />
 
       <AppText variant="subtitle" weight="bold" numberOfLines={1} style={styles.name}>
         {product.name}
@@ -65,24 +57,13 @@ export function ProductCard({ product, onPress, onAdd }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, padding: 10 },
-  rating: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  name: { marginTop: 10 },
+  card: { flex: 1, padding: 8 },
+  name: { marginTop: 11, fontSize: 15 },
   footer: {
-    marginTop: 10,
+    marginTop: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  add: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  add: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
 });

@@ -9,6 +9,7 @@ import { AdminProductsScreen } from '@/scenes/admin/AdminProductsScreen';
 import { AdminStoreFormScreen } from '@/scenes/admin/AdminStoreFormScreen';
 import { AdminStoresScreen } from '@/scenes/admin/AdminStoresScreen';
 import { LoginScreen } from '@/scenes/auth/LoginScreen';
+import { RegisterScreen } from '@/scenes/auth/RegisterScreen';
 import { CartScreen } from '@/scenes/cart/CartScreen';
 import { OnboardingScreen } from '@/scenes/onboarding/OnboardingScreen';
 import { OrderHistoryScreen } from '@/scenes/order/OrderHistoryScreen';
@@ -44,6 +45,11 @@ export function RootNavigator() {
         name="Login"
         component={LoginScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Register"
+        component={RegisterScreen}
+        options={{ title: 'Criar conta' }}
       />
       <Stack.Screen
         name="Main"

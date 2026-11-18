@@ -8,7 +8,7 @@ import { schema } from './schemas';
 const adapter = new SQLiteAdapter({
   schema,
   migrations,
-  jsi: true, // usa JSI (New Architecture) para melhor performance
+  jsi: false,
   dbName: 'grao',
   onSetUpError: (error) => {
     console.error('Falha ao inicializar o banco local:', error);
@@ -20,7 +20,6 @@ export const database = new Database({
   modelClasses: [Category, Product, Favorite, Order, OrderItem, LoyaltyStamp, Store],
 });
 
-// Apaga tudo (útil em desenvolvimento / reset de dados).
 export async function resetDatabase() {
   await database.write(async () => {
     await database.unsafeResetDatabase();

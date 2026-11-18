@@ -18,16 +18,17 @@ export function CategoryChip({ label, active, onPress }: Props) {
       style={[
         styles.chip,
         {
-          backgroundColor: active ? theme.colors.primary : theme.colors.surface,
-          borderColor: active ? theme.colors.primary : theme.colors.border,
-          borderRadius: theme.radius.md,
+          backgroundColor: active ? theme.colors.primary : 'transparent',
+          borderColor: active ? theme.colors.primary : 'transparent',
+          borderRadius: theme.radius.sm,
         },
       ]}
     >
       <AppText
-        variant="small"
+        variant="caption"
         weight={active ? 'bold' : 'medium'}
         color={active ? theme.colors.onPrimary : theme.colors.text}
+        numberOfLines={1}
       >
         {label}
       </AppText>
@@ -37,8 +38,8 @@ export function CategoryChip({ label, active, onPress }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderWidth: 1,
     marginRight: 8,
   },

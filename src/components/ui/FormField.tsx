@@ -11,6 +11,8 @@ type Props = {
   placeholder?: string;
   keyboardType?: KeyboardTypeOptions;
   multiline?: boolean;
+  secureTextEntry?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
 };
 
 export function FormField({
@@ -20,6 +22,8 @@ export function FormField({
   placeholder,
   keyboardType,
   multiline,
+  secureTextEntry,
+  autoCapitalize,
 }: Props) {
   const theme = useTheme();
 
@@ -35,6 +39,8 @@ export function FormField({
         placeholderTextColor={theme.colors.textMuted}
         keyboardType={keyboardType}
         multiline={multiline}
+        secureTextEntry={secureTextEntry}
+        autoCapitalize={autoCapitalize ?? (keyboardType === 'email-address' ? 'none' : 'sentences')}
         style={[
           styles.input,
           multiline && styles.multiline,

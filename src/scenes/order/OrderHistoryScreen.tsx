@@ -19,6 +19,12 @@ const STATUS_LABEL: Record<string, string> = {
   entregue: 'Entregue',
 };
 
+const MODE_LABEL: Record<string, string> = {
+  delivery: 'Entrega',
+  pickup: 'Retirada',
+  table: 'Mesa',
+};
+
 export function OrderHistoryScreen() {
   const theme = useTheme();
   const navigation = useNavigation<Nav>();
@@ -46,7 +52,7 @@ export function OrderHistoryScreen() {
         </View>
         <AppText variant="caption" muted>
           {formatDateTime(order.createdAt)} ·{' '}
-          {order.mode === 'delivery' ? 'Entrega' : 'Retirada'}
+          {order.mode === 'table' && order.note ? order.note : MODE_LABEL[order.mode] ?? order.mode}
         </AppText>
         <AppText variant="subtitle" weight="bold" style={{ marginTop: 6 }}>
           {formatBRL(order.total)}

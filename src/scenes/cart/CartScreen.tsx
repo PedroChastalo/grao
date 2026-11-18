@@ -4,10 +4,12 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { CartItemRow } from '@/components/cart/CartItemRow';
 import { AppText, Button } from '@/components/ui';
 import { createOrder, OrderMode } from '@/database/actions/orders';
+import { useLoyaltyCount } from '@/hooks/orders';
 import { useTheme } from '@/hooks/useTheme';
-import { useCartStore } from '@/stores/cart.store';
+import { CartItem, useCartStore } from '@/stores/cart.store';
 import { formatBRL } from '@/utils/format';
 
 import type { RootStackParamList } from '@/app/navigation/types';
@@ -15,6 +17,17 @@ import type { RootStackParamList } from '@/app/navigation/types';
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Cart'>;
 
 const PAYMENTS = ['Pix', 'Cartão', 'Dinheiro'];
+
+function calculatePromoDiscount(items: CartItem[]): number {
+  const unitPrices = items.flatMap((item) => Array(item.quantity).fill(item.unitPrice));
+  unitPrices.sort((a, b) => b - a);
+
+  let discount = 0;
+  for (let i = 1; i < unitPrices.length; i += 2) {
+    discount += unitPrices[i] * 0.45;
+  }
+  return discount;
+}
 
 export function CartScreen() {
   const theme = useTheme();
@@ -25,16 +38,25 @@ export function CartScreen() {
   const decrement = useCartStore((s) => s.decrement);
   const removeItem = useCartStore((s) => s.removeItem);
   const clear = useCartStore((s) => s.clear);
+  const tableLabel = useCartStore((s) => s.tableLabel);
+  const clearTable = useCartStore((s) => s.clearTable);
+  const stamps = useLoyaltyCount();
 
-  const [mode, setMode] = useState<OrderMode>('delivery');
-  const [address, setAddress] = useState('Rua das Flores, 120 — Curitiba, PR');
+  const [mode, setMode] = useState<OrderMode>(tableLabel ? 'table' : 'delivery');
+  const [address, setAddress] = useState('Rua das Flores, 120, Santa Helena, PR');
   const [payment, setPayment] = useState(PAYMENTS[0]);
   const [coupon, setCoupon] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
   const deliveryFee = mode === 'delivery' ? 5 : 0;
-  const discount = coupon && subtotal > 0 ? 3 : 0;
+  const promoDiscount = calculatePromoDiscount(items);
+  const couponDiscount = coupon && subtotal > 0 ? 3 : 0;
+  const loyaltyRewardAvailable = (stamps + 1) % 10 === 0 && items.length > 0;
+  const loyaltyDiscount = loyaltyRewardAvailable
+    ? Math.min(...items.map((i) => i.unitPrice))
+    : 0;
+  const discount = promoDiscount + loyaltyDiscount + couponDiscount;
   const total = Math.max(0, subtotal + deliveryFee - discount);
 
   async function handleFinish() {
@@ -44,6 +66,7 @@ export function CartScreen() {
       const order = await createOrder({
         mode,
         address: mode === 'delivery' ? address : undefined,
+        note: mode === 'table' ? tableLabel ?? undefined : undefined,
         paymentMethod: payment,
         deliveryFee,
         discount,
@@ -56,6 +79,7 @@ export function CartScreen() {
         })),
       });
       clear();
+      if (mode === 'table') clearTable();
       navigation.replace('OrderTracking', { orderId: order.id });
     } finally {
       setLoading(false);
@@ -65,29 +89,47 @@ export function CartScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Entrega x Retirada */}
-        <View style={[styles.toggle, { backgroundColor: theme.colors.surfaceMuted }]}>
-          {(['delivery', 'pickup'] as OrderMode[]).map((m) => {
-            const active = mode === m;
-            return (
-              <Pressable
-                key={m}
-                onPress={() => setMode(m)}
-                style={[
-                  styles.toggleBtn,
-                  active && { backgroundColor: theme.colors.primary },
-                ]}
-              >
-                <AppText
-                  weight="bold"
-                  color={active ? theme.colors.onPrimary : theme.colors.textMuted}
+        {tableLabel ? (
+          <View style={[styles.tableBanner, { backgroundColor: theme.colors.primarySoft }]}>
+            <Ionicons name="qr-code" size={18} color={theme.colors.primaryDark} />
+            <AppText weight="bold" color={theme.colors.primaryDark} style={{ flex: 1 }}>
+              Pedido para {tableLabel}
+            </AppText>
+            <Pressable
+              onPress={() => {
+                clearTable();
+                setMode('delivery');
+              }}
+            >
+              <AppText variant="caption" weight="bold" color={theme.colors.primaryDark}>
+                Cancelar
+              </AppText>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={[styles.toggle, { backgroundColor: theme.colors.surfaceMuted }]}>
+            {(['delivery', 'pickup'] as OrderMode[]).map((m) => {
+              const active = mode === m;
+              return (
+                <Pressable
+                  key={m}
+                  onPress={() => setMode(m)}
+                  style={[
+                    styles.toggleBtn,
+                    active && { backgroundColor: theme.colors.primary },
+                  ]}
                 >
-                  {m === 'delivery' ? 'Entrega' : 'Retirada'}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <AppText
+                    weight="bold"
+                    color={active ? theme.colors.onPrimary : theme.colors.textMuted}
+                  >
+                    {m === 'delivery' ? 'Entrega' : 'Retirada'}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         {mode === 'delivery' && (
           <View style={styles.section}>
@@ -110,7 +152,15 @@ export function CartScreen() {
           </View>
         )}
 
-        {/* Itens */}
+        {loyaltyRewardAvailable && (
+          <View style={[styles.loyaltyBanner, { backgroundColor: theme.colors.primarySoft }]}>
+            <Ionicons name="gift" size={20} color={theme.colors.primaryDark} />
+            <AppText variant="small" weight="bold" color={theme.colors.primaryDark} style={{ flex: 1 }}>
+              Você completou 10 carimbos! Seu item mais barato saiu de graça.
+            </AppText>
+          </View>
+        )}
+
         <View style={styles.section}>
           <AppText variant="subtitle" weight="bold">
             Itens
@@ -120,47 +170,22 @@ export function CartScreen() {
               Seu carrinho está vazio.
             </AppText>
           )}
+          {items.length > 0 && (
+            <AppText variant="caption" muted>
+              Arraste um item pra esquerda pra remover.
+            </AppText>
+          )}
           {items.map((item) => (
-            <View
+            <CartItemRow
               key={`${item.productId}|${item.size}`}
-              style={[styles.item, { borderBottomColor: theme.colors.border }]}
-            >
-              <View style={{ flex: 1 }}>
-                <AppText weight="bold">{item.name}</AppText>
-                <AppText variant="caption" muted>
-                  Tam. {item.size} · {formatBRL(item.unitPrice)}
-                </AppText>
-              </View>
-
-              <View style={styles.stepper}>
-                <Pressable
-                  onPress={() => decrement(item.productId, item.size)}
-                  hitSlop={8}
-                  style={[styles.stepBtn, { borderColor: theme.colors.border }]}
-                >
-                  <Ionicons name="remove" size={16} color={theme.colors.text} />
-                </Pressable>
-                <AppText weight="bold">{item.quantity}</AppText>
-                <Pressable
-                  onPress={() => increment(item.productId, item.size)}
-                  hitSlop={8}
-                  style={[styles.stepBtn, { backgroundColor: theme.colors.primary }]}
-                >
-                  <Ionicons name="add" size={16} color={theme.colors.onPrimary} />
-                </Pressable>
-                <Pressable
-                  onPress={() => removeItem(item.productId, item.size)}
-                  hitSlop={8}
-                  style={styles.trash}
-                >
-                  <Ionicons name="trash-outline" size={18} color={theme.colors.danger} />
-                </Pressable>
-              </View>
-            </View>
+              item={item}
+              onIncrement={() => increment(item.productId, item.size)}
+              onDecrement={() => decrement(item.productId, item.size)}
+              onRemove={() => removeItem(item.productId, item.size)}
+            />
           ))}
         </View>
 
-        {/* Cupom */}
         <Pressable
           onPress={() => setCoupon((c) => !c)}
           style={[
@@ -186,7 +211,6 @@ export function CartScreen() {
           />
         </Pressable>
 
-        {/* Pagamento */}
         <View style={styles.section}>
           <AppText variant="subtitle" weight="bold">
             Pagamento
@@ -215,15 +239,26 @@ export function CartScreen() {
           </View>
         </View>
 
-        {/* Resumo */}
         <View style={styles.section}>
           <AppText variant="subtitle" weight="bold">
             Resumo
           </AppText>
           <SummaryRow label="Subtotal" value={formatBRL(subtotal)} />
           <SummaryRow label="Taxa de entrega" value={formatBRL(deliveryFee)} />
-          {discount > 0 && (
-            <SummaryRow label="Desconto" value={`- ${formatBRL(discount)}`} />
+          {promoDiscount > 0 && (
+            <SummaryRow
+              label="Promo (2º item 45% off)"
+              value={`- ${formatBRL(promoDiscount)}`}
+            />
+          )}
+          {loyaltyDiscount > 0 && (
+            <SummaryRow
+              label="Café grátis (fidelidade)"
+              value={`- ${formatBRL(loyaltyDiscount)}`}
+            />
+          )}
+          {couponDiscount > 0 && (
+            <SummaryRow label="Cupom" value={`- ${formatBRL(couponDiscount)}`} />
           )}
         </View>
       </ScrollView>
@@ -267,6 +302,13 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 20, paddingBottom: 24 },
   toggle: { flexDirection: 'row', borderRadius: 16, padding: 4 },
+  tableBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 14,
+    padding: 14,
+  },
   toggleBtn: {
     flex: 1,
     height: 44,
@@ -283,22 +325,14 @@ const styles = StyleSheet.create({
     minHeight: 64,
     textAlignVertical: 'top',
   },
-  item: {
+  loyaltyBanner: {
+    marginTop: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
+    gap: 10,
+    borderRadius: 14,
+    padding: 14,
   },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  stepBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trash: { marginLeft: 6 },
   coupon: {
     marginTop: 24,
     flexDirection: 'row',

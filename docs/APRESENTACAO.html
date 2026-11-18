@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grão — Apresentação</title>
+<style>
+  :root {
+    --bg: #171717;
+    --surface: #1f1b19;
+    --border: #2e2520;
+    --cream: #f5efe9;
+    --muted: #b8aba0;
+    --caramel: #c67c4e;
+    --caramel-dark: #a95f35;
+    --gold: #f6c768;
+    --danger: #c5553d;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    height: 100%;
+    overflow: hidden;
+  }
+  .deck {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    position: relative;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6vw 8vw;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .eyebrow {
+    color: var(--caramel);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: clamp(12px, 1.4vw, 16px);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(34px, 5.2vw, 68px);
+    margin: 0 0 18px;
+    font-weight: 800;
+    line-height: 1.08;
+  }
+  h2 {
+    font-size: clamp(26px, 3.6vw, 44px);
+    margin: 0 0 28px;
+    font-weight: 800;
+  }
+  p.lead {
+    font-size: clamp(16px, 1.6vw, 22px);
+    color: var(--muted);
+    max-width: 820px;
+    line-height: 1.5;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--caramel);
+    color: #10140f;
+    font-weight: 800;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.2vw, 15px);
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: clamp(16px, 1.6vw, 20px);
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card p, .card ul {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(13px, 1.2vw, 16px);
+    line-height: 1.5;
+  }
+  .card ul { padding-left: 18px; }
+  .icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--caramel);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #10140f;
+  }
+  .icon svg { width: 18px; height: 18px; }
+  .icon-lg { width: 56px; height: 56px; border-radius: 16px; }
+  .icon-lg svg { width: 30px; height: 30px; }
+  table.compact th, table.compact td { font-size: clamp(11px, 1vw, 13px); padding: 7px 10px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.1vw, 15px);
+    font-weight: 600;
+  }
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .flow-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .flow-num {
+    background: var(--caramel);
+    color: #10140f;
+    font-weight: 800;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  .flow-step strong { color: var(--cream); font-size: clamp(14px, 1.3vw, 17px); }
+  .flow-step span { color: var(--muted); font-size: clamp(13px, 1.1vw, 15px); display: block; margin-top: 2px; }
+  .footer-brand {
+    position: absolute;
+    bottom: 28px;
+    left: 8vw;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .footer-brand .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--caramel); }
+  .progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: var(--caramel);
+    transition: width 0.3s ease;
+  }
+  .nav-hint {
+    position: absolute;
+    bottom: 28px;
+    right: 8vw;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .slide-count {
+    position: absolute;
+    top: 28px;
+    right: 8vw;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: clamp(13px, 1.2vw, 16px);
+  }
+  th { color: var(--caramel); text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; }
+  td { color: var(--muted); }
+  td.ok { color: var(--gold); font-weight: 700; }
+  .center { text-align: center; align-items: center; }
+  .thanks {
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide active center" style="align-items:center;">
+    <div class="badge">Exame de Suficiência · Desenvolvimento de Aplicações para Dispositivos Móveis</div>
+    <h1><span class="icon icon-lg" style="vertical-align:middle; margin-right:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Z"/><path d="M17 8h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M6 2v2M10 2v2M14 2v2"/></svg></span>Grão</h1>
+    <p class="lead" style="margin: 0 auto;">
+      App de pedidos de cafeteria, do onboarding ao acompanhamento de entrega no mapa, 100% nativo com React Native + Expo.
+    </p>
+    <p class="lead" style="margin: 14px auto 0; font-weight: 700; color: var(--cream);">
+      Pedro Chastalo
+    </p>
+    <div class="chip-row" style="justify-content:center; margin-top: 32px;">
+      <div class="chip">React Native · Expo SDK 58</div>
+      <div class="chip">TypeScript</div>
+      <div class="chip">WatermelonDB</div>
+      <div class="chip">Zustand</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="eyebrow">Contexto</div>
+    <h2>Objetivo do projeto</h2>
+    <p class="lead">
+      Simular o app de pedidos de uma cafeteria de verdade: catálogo, carrinho, checkout,
+      acompanhamento de entrega com mapa real, biometria, câmera e um sistema de
+      fidelidade e promoções que efetivamente aplicam desconto — não só telas bonitas,
+      mas regras de negócio funcionando de ponta a ponta.
+    </p>
+    <div class="grid cols-3" style="margin-top: 40px;">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Problema</h3>
+        <p>Apps de delivery de café costumam ser só vitrine. Aqui, cada tela resolve uma regra de negócio real.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span>Plataforma</h3>
+        <p>Android e iOS a partir da mesma base de código, com recursos nativos (câmera, GPS, biometria, mapa).</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>Dados</h3>
+        <p>Banco relacional local (WatermelonDB/SQLite) — funciona offline, sem depender de servidor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="eyebrow">Stack tecnológica</div>
+    <h2>O que compõe o app</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-6 2 2-6 6-2Z"/></svg></span>Navegação &amp; UI</h3>
+        <ul>
+          <li>React Navigation (stack + bottom tabs)</li>
+          <li>Componentes de UI próprios (Button, FormField, AppText, Screen)</li>
+          <li>Tema único escuro, tokens de cor/tipografia centralizados</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v6h8V4"/><path d="M7 14h10v6H7z"/></svg></span>Persistência</h3>
+        <ul>
+          <li>WatermelonDB (SQLite) — catálogo, pedidos, favoritos, fidelidade, lojas</li>
+          <li>Zustand + AsyncStorage — carrinho, sessão/autenticação, usuários cadastrados</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V9"/><circle cx="12" cy="6" r="2.2"/><path d="M8 9a5 5 0 0 1 8 0"/><path d="M5 12a9 9 0 0 1 14 0"/></svg></span>Hardware &amp; sensores</h3>
+        <ul>
+          <li>expo-camera — leitor de QR code da mesa</li>
+          <li>expo-location — geolocalização pro mapa de entrega</li>
+          <li>expo-local-authentication — login/cadastro com Face ID / digital</li>
+          <li>expo-haptics — feedback tátil nos botões</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span>APIs externas</h3>
+        <ul>
+          <li>react-native-maps (Google Maps) — mapa de lojas e entrega</li>
+          <li>OSRM — cálculo de rota viária real entre loja e cliente</li>
+          <li>Nominatim/OpenStreetMap — geocodificação de endereço</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="eyebrow">Fluxo principal</div>
+    <h2>Jornada do usuário</h2>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div><strong>Onboarding → Cadastro/Login</strong><span>Cria conta (nome, e-mail, senha) com validação real, opção de vincular biometria, ou entra com Face ID / digital já cadastrado.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div><strong>Catálogo (Home)</strong><span>Busca, categorias e grade de produtos vindos do banco local, com promoção "2º item 45% off" em destaque.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div><strong>Carrinho</strong><span>Ajusta quantidade (swipe pra remover), escolhe entrega/retirada, cupom, forma de pagamento — desconto da promoção e da fidelidade aplicados automaticamente.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div><strong>Checkout → Pedido gravado</strong><span>Cria o pedido + itens + 1 carimbo de fidelidade no banco relacional, numa única transação.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div><strong>Acompanhamento</strong><span>Mapa real com rota calculada (loja → endereço do cliente), linha do tempo de status, botão de simular avanço.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="eyebrow">Regras de negócio</div>
+    <h2>O que realmente funciona (não é só enfeite)</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Autenticação real</h3>
+        <p>Cadastro grava usuário localmente; login confere e-mail/senha de verdade (rejeita conta inexistente ou senha errada). Biometria pode ser vinculada no cadastro ou no perfil.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11V4h7l10 10-7 7Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></svg></span>Promoção funcional</h3>
+        <p>"Na compra de 1, o 2º tem 45% off": todas as unidades do carrinho são ordenadas por preço e o desconto é aplicado automaticamente na unidade mais barata de cada par.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M4 13h16"/><path d="M12 9v11"/><path d="M12 9c-1.5-3-5-4-5-1.3C7 9 9 9 12 9Z"/><path d="M12 9c1.5-3 5-4 5-1.3C17 9 15 9 12 9Z"/></svg></span>Fidelidade real</h3>
+        <p>Cada pedido grava 1 carimbo. A cada 10 carimbos, o item mais barato do próximo pedido sai de graça — calculado a partir da contagem real no banco.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V6Z"/><path d="M9 12l2 2 4-4"/></svg></span>Permissões por papel</h3>
+        <p>Login "fake" de demonstração escolhe o papel (cliente/admin); área de administração (CRUD de produtos, categorias e lojas) só aparece e só é acessível pra quem é admin.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="eyebrow">Arquitetura</div>
+    <h2>Organização do projeto</h2>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>src/scenes</h3>
+        <p>Uma pasta por fluxo de tela (auth, home, cart, order, admin, profile...), cada tela cuidando só da sua UI + orquestração.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>src/database</h3>
+        <p>Models, schemas, migrations e actions do WatermelonDB — toda regra de acesso a dados fica isolada aqui.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v10h16V9"/><path d="M9 19v-6h6v6"/></svg></span>src/stores</h3>
+        <p>Zustand stores (carrinho, autenticação, usuários) — estado de app que não precisa de banco relacional.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12a4 4 0 0 0 4 4h1a4 4 0 0 0 0-8h-1"/><path d="M16 12a4 4 0 0 0-4-4h-1a4 4 0 0 0 0 8h1"/></svg></span>src/hooks</h3>
+        <p>Hooks que conectam componentes às queries observáveis do WatermelonDB (catálogo, pedidos, fidelidade, lojas).</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-7.5-9-7.5Z"/><circle cx="7.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>src/components/ui</h3>
+        <p>Design system próprio: Button, FormField, AppText, Screen — consistência visual em todo o app.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Config nativa</h3>
+        <p>app.json + patches (patch-package) corrigindo incompatibilidades de libs nativas com a Nova Arquitetura do React Native.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="eyebrow">Cobertura curricular</div>
+    <h2>Como cada tópico da disciplina foi atendido</h2>
+    <table class="compact">
+      <tr><th>Tópico da disciplina</th><th>Como foi coberto</th><th>Tecnologias</th><th>Ponto de código p/ explicar</th></tr>
+      <tr>
+        <td>UI/UX e navegação mobile</td>
+        <td>Fluxo completo de telas com design system próprio e tema único escuro</td>
+        <td>React Navigation, componentes de UI próprios</td>
+        <td>src/app/navigation/RootNavigator.tsx, src/components/ui</td>
+      </tr>
+      <tr>
+        <td>Persistência de dados local</td>
+        <td>Banco relacional reativo rodando 100% no device, com migrations e regras de integridade</td>
+        <td>WatermelonDB (SQLite)</td>
+        <td>src/database/actions/admin.ts (deleteCategory bloqueia produto vinculado)</td>
+      </tr>
+      <tr>
+        <td>Gerenciamento de estado</td>
+        <td>Estado de sessão, carrinho e usuários fora do banco relacional, persistido em disco</td>
+        <td>Zustand + AsyncStorage (persist)</td>
+        <td>src/stores/cart.store.ts, src/stores/users.store.ts</td>
+      </tr>
+      <tr>
+        <td>Consumo de APIs externas/REST</td>
+        <td>Roteamento de entrega e geocodificação de endereço via serviços públicos reais</td>
+        <td>OSRM, Nominatim/OpenStreetMap</td>
+        <td>src/components/order/DeliveryMap.tsx (geocodeInSantaHelena)</td>
+      </tr>
+      <tr>
+        <td>Sensores e hardware nativo</td>
+        <td>Cadastro/login com biometria e leitura de QR code da mesa</td>
+        <td>expo-local-authentication, expo-camera</td>
+        <td>src/scenes/auth/RegisterScreen.tsx</td>
+      </tr>
+      <tr>
+        <td>Geolocalização &amp; mapas</td>
+        <td>Mapa real das lojas e acompanhamento de rota de entrega</td>
+        <td>react-native-maps (Google Maps)</td>
+        <td>src/scenes/discover/DiscoverScreen.tsx (focusAllStores)</td>
+      </tr>
+      <tr>
+        <td>Regras de negócio / lógica de domínio</td>
+        <td>Promoção e fidelidade calculadas a partir do estado real do carrinho e do banco</td>
+        <td>TypeScript + queries WatermelonDB</td>
+        <td>src/scenes/cart/CartScreen.tsx (calculatePromoDiscount, loyaltyRewardAvailable)</td>
+      </tr>
+      <tr>
+        <td>Build nativo multiplataforma</td>
+        <td>App nativo (sem WebView) rodando em Android físico e iOS simulado, com correções de libs nativas</td>
+        <td>Expo SDK 58 (New Architecture), patch-package</td>
+        <td>patches/, app.json</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="slide center" style="align-items:center;">
+    <div class="eyebrow">Roteiro de gravação</div>
+    <h2>O que mostrar no vídeo (até 15 min)</h2>
+    <table style="max-width: 780px;">
+      <tr><th>Minuto</th><th>O quê</th></tr>
+      <tr><td>0–2</td><td>Abertura: nome do app, objetivo, stack tecnológica</td></tr>
+      <tr><td>2–4</td><td>Cadastro com validação real + opção de vincular biometria</td></tr>
+      <tr><td>4–7</td><td>Catálogo, carrinho, promoção aplicando desconto, checkout</td></tr>
+      <tr><td>7–10</td><td>Mapa real (lojas + rota de entrega), scanner de QR, fidelidade</td></tr>
+      <tr><td>10–13</td><td>Área de administração (login como admin) — CRUD de produtos/lojas</td></tr>
+      <tr><td>13–15</td><td>Fechamento técnico: arquitetura, decisões, conclusão</td></tr>
+    </table>
+  </section>
+
+  <section class="slide center" style="align-items:center;">
+    <div class="eyebrow">Demonstração ao vivo</div>
+    <h2>Escaneie o QR da mesa</h2>
+    <p class="lead" style="margin: 0 auto 10px;">Abra o leitor de QR do app (ícone na Home) e aponte a câmera pra esse código — ele identifica a "Mesa 7" e abre o cardápio.</p>
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbAAAAGwAQAAAADgNQ2HAAABe0lEQVR4nO3bzaoDIQyG4eQw93/LOQub0bSTLpopaH0L/aHyIC4+1DiqySevv48UDAaDwWAwGOzn2NG+NPxpIqJioiKPz9i2yNhgsNnY4T/6Pk6H91VboTcYbG929J8tS56tOK/FtkXGBoPNxo6s4Tlht/QGg+3Nkry1nKlokrglxgaDzcaGvMVkqdiwpnxO3RJjg8FmY2feYhWyVSftsq3QGwy2N3vk7XrVmO/hlhgbDDYbU9+pjTV/O5PWExezt8TYYLDZ2DC/eaIsrCZtOIvjPAAGK7HwfElPnX/ay8xX6g0G25tdPF/i81tLF+cBMNhtLNQn7WLv5icDt/QGg+3NNKtM9rVlP/1m/waDldhZnxxffj8g3hIw9m8wWI0l9wN67aSvMJnfYLAiS+8HjNVJfzO/wWAl9uZ+QJzxjPkNBquyNG921iX73q7lrtAbDLY3e3M/4PV/5jcYrMTS+wFjTdJ3cezfYLASS87fvtQbDAaDwWAwGOzX2D+1/Vl2TLmh5AAAAABJRU5ErkJggg==" alt="QR code Mesa 7" style="width: 320px; height: 320px; background: #fff; padding: 20px; border-radius: 20px; margin: 10px auto;" />
+  </section>
+
+  <section class="slide center thanks" style="align-items:center; justify-content:center;">
+    Obrigado!
+    <p class="lead" style="margin-top:20px;">Grão — Exame de Suficiência, Desenvolvimento de Aplicações para Dispositivos Móveis</p>
+  </section>
+
+  <div class="progress" id="progress"></div>
+</div>
+
+<div class="slide-count" id="count"></div>
+<div class="nav-hint">← → ou clique pra navegar</div>
+<div class="footer-brand"><span class="dot"></span>Grão</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+  const count = document.getElementById('count');
+  let i = 0;
+
+  function render() {
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    count.textContent = (i + 1) + ' / ' + slides.length;
+  }
+
+  function next() { i = Math.min(i + 1, slides.length - 1); render(); }
+  function prev() { i = Math.max(i - 1, 0); render(); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+  document.addEventListener('click', (e) => {
+    const x = e.clientX / window.innerWidth;
+    if (x < 0.3) prev(); else next();
+  });
+
+  render();
+</script>
+</body>
+</html>

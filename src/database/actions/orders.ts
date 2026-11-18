@@ -2,7 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 
 import { LoyaltyStamp, Order, OrderItem, database } from '@/database';
 
-export type OrderMode = 'delivery' | 'pickup';
+export type OrderMode = 'delivery' | 'pickup' | 'table';
 export type OrderStatus = 'pendente' | 'preparando' | 'a_caminho' | 'entregue';
 
 export type CartLine = {
@@ -32,7 +32,6 @@ function generateCode(): string {
   return `GR-${n}`;
 }
 
-// Cria o pedido + seus itens + 1 carimbo de fidelidade, tudo em uma transação.
 export async function createOrder(input: CreateOrderInput): Promise<Order> {
   const subtotal = input.lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
   const total = Math.max(0, subtotal + input.deliveryFee - input.discount);

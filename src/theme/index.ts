@@ -1,11 +1,9 @@
-import { AppColors, darkColors, lightColors } from './palette';
+import { darkColors } from './palette';
 import { fontFamily, fontSize, fontWeight, radius, shadow, spacing } from './tokens';
 
-export type ThemeMode = 'light' | 'dark';
-
 export type Theme = {
-  mode: ThemeMode;
-  colors: AppColors;
+  mode: 'dark';
+  colors: typeof darkColors;
   spacing: typeof spacing;
   radius: typeof radius;
   fontSize: typeof fontSize;
@@ -14,14 +12,16 @@ export type Theme = {
   shadow: typeof shadow;
 };
 
-const base = { spacing, radius, fontSize, fontFamily, fontWeight, shadow };
-
-export const lightTheme: Theme = { mode: 'light', colors: lightColors, ...base };
-export const darkTheme: Theme = { mode: 'dark', colors: darkColors, ...base };
-
-export function getTheme(mode: ThemeMode): Theme {
-  return mode === 'dark' ? darkTheme : lightTheme;
-}
+export const darkTheme: Theme = {
+  mode: 'dark',
+  colors: darkColors,
+  spacing,
+  radius,
+  fontSize,
+  fontFamily,
+  fontWeight,
+  shadow,
+};
 
 export * from './palette';
 export * from './tokens';

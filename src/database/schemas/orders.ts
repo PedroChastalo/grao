@@ -1,6 +1,5 @@
 import { tableSchema } from '@nozbe/watermelondb';
 
-// Tabelas de pedidos: pedido, itens do pedido e carimbos de fidelidade.
 export const orderSchemas = [
   tableSchema({
     name: 'orders',

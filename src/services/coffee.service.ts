@@ -10,7 +10,6 @@ export type ApiCoffee = {
   image: string;
 };
 
-// Busca a lista de cafés (quentes ou gelados) na API externa.
 export async function getCoffees(kind: CoffeeKind): Promise<ApiCoffee[]> {
   const { data } = await api.get<ApiCoffee[]>(`/coffee/${kind}`);
   return data;

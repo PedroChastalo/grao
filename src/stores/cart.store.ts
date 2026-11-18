@@ -13,20 +13,23 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  tableLabel: string | null;
   addItem: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void;
   increment: (productId: string, size: string) => void;
   decrement: (productId: string, size: string) => void;
   removeItem: (productId: string, size: string) => void;
   clear: () => void;
+  setTable: (label: string) => void;
+  clearTable: () => void;
 };
 
 const lineKey = (productId: string, size: string) => `${productId}|${size}`;
 
-// Carrinho em memória, persistido no AsyncStorage para sobreviver ao fechamento do app.
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      tableLabel: null,
 
       addItem: (item, quantity = 1) =>
         set((state) => {
@@ -74,6 +77,9 @@ export const useCartStore = create<CartState>()(
         })),
 
       clear: () => set({ items: [] }),
+
+      setTable: (label) => set({ tableLabel: label }),
+      clearTable: () => set({ tableLabel: null }),
     }),
     {
       name: '@grao/cart',
@@ -82,7 +88,6 @@ export const useCartStore = create<CartState>()(
   ),
 );
 
-// Seletores derivados.
 export const selectCartCount = (state: CartState) =>
   state.items.reduce((sum, i) => sum + i.quantity, 0);
 

@@ -6,6 +6,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText, Button } from '@/components/ui';
 import { useTheme } from '@/hooks/useTheme';
+import { useCartStore } from '@/stores/cart.store';
 
 import type { RootStackParamList } from '@/app/navigation/types';
 
@@ -14,6 +15,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList, 'QRScanner'>;
 export function QRScannerScreen() {
   const theme = useTheme();
   const navigation = useNavigation<Nav>();
+  const setTable = useCartStore((s) => s.setTable);
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
 
@@ -21,12 +23,16 @@ export function QRScannerScreen() {
     if (scanned) return;
     setScanned(true);
     const label = result.data?.trim() || 'Mesa 5';
+    setTable(label);
     Alert.alert(
       'Mesa identificada',
-      `Você abriu o cardápio da ${label}. Faça seu pedido para a mesa!`,
+      `Você abriu o cardápio da ${label}. Seu pedido vai ser atribuído a essa mesa.`,
       [
         { text: 'Escanear de novo', onPress: () => setScanned(false) },
-        { text: 'Ver cardápio', onPress: () => navigation.goBack() },
+        {
+          text: 'Fazer pedido',
+          onPress: () => navigation.replace('Main', { screen: 'Home' }),
+        },
       ],
     );
   }

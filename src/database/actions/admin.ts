@@ -35,8 +35,6 @@ function applyProduct(row: Product, input: ProductInput) {
   row.price = input.price;
   row.categoryId = input.categoryId;
   row.type = input.type;
-  row.rating = input.rating ?? 4.5;
-  row.ratingCount = input.ratingCount ?? 0;
   row.isPromo = input.isPromo ?? false;
 }
 
@@ -44,6 +42,8 @@ export async function createProduct(input: ProductInput): Promise<void> {
   await database.write(async () => {
     await database.get<Product>('products').create((row) => {
       applyProduct(row, input);
+      row.rating = input.rating ?? 4.5;
+      row.ratingCount = input.ratingCount ?? 0;
       row.createdAt = new Date();
     });
   });
@@ -52,7 +52,11 @@ export async function createProduct(input: ProductInput): Promise<void> {
 export async function updateProduct(id: string, input: ProductInput): Promise<void> {
   const product = await database.get<Product>('products').find(id);
   await database.write(async () => {
-    await product.update((row) => applyProduct(row, input));
+    await product.update((row) => {
+      applyProduct(row, input);
+      if (input.rating != null) row.rating = input.rating;
+      if (input.ratingCount != null) row.ratingCount = input.ratingCount;
+    });
   });
 }
 
@@ -98,6 +102,13 @@ export async function updateCategory(id: string, input: CategoryInput): Promise<
 }
 
 export async function deleteCategory(id: string): Promise<void> {
+  const linkedProducts = await countProductsByCategory(id);
+  if (linkedProducts > 0) {
+    throw new Error(
+      `Essa categoria tem ${linkedProducts} produto(s) vinculado(s). Mova ou exclua-os antes.`,
+    );
+  }
+
   const category = await database.get<Category>('categories').find(id);
   await database.write(async () => {
     await category.markAsDeleted();

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { AdminRow } from '@/components/admin/AdminRow';
 import { AppText, Screen } from '@/components/ui';
@@ -17,6 +17,14 @@ export function AdminCategoriesScreen() {
   const theme = useTheme();
   const navigation = useNavigation<Nav>();
   const categories = useCategories();
+
+  async function handleDelete(id: string) {
+    try {
+      await deleteCategory(id);
+    } catch (error) {
+      Alert.alert('Não foi possível excluir', (error as Error).message);
+    }
+  }
 
   return (
     <Screen padded={false} edges={['bottom']}>
@@ -41,7 +49,7 @@ export function AdminCategoriesScreen() {
             title={item.name}
             subtitle={`Ordem ${item.sort}`}
             onEdit={() => navigation.navigate('AdminCategoryForm', { categoryId: item.id })}
-            onDelete={() => deleteCategory(item.id)}
+            onDelete={() => handleDelete(item.id)}
           />
         )}
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
